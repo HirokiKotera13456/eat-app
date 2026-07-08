@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell($aws = \"C:\\\\Program Files\\\\Amazon\\\\AWSCLIV2\\\\aws.exe\"; if \\(Test-Path $aws\\) { & $aws --version } else { \"not at default path\"; Get-Command aws -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source })",
+      "Bash(\"/c/Program Files/Amazon/AWSCLIV2/aws.exe\" sts get-caller-identity)",
+      "Bash(\"/c/Program Files/Amazon/AWSCLIV2/aws.exe\" configure get region)",
+      "Bash(npx cdk *)",
+      "Bash(bash \"/c/Users/hp/AppData/Local/Temp/claude/C--Users-hp-app-eat-app/787be754-a341-4123-a852-69a1bb04411f/scratchpad/verify.sh\" 2>&1)",
+      "Bash($AWS cognito-idp *)",
+      "Bash(\"/c/Program Files/Amazon/AWSCLIV2/aws.exe\" logs tail /aws/lambda/eat-app-generate-ai-comment --since 15m --region ap-northeast-1 --format short)",
+      "Bash(MSYS_NO_PATHCONV=1 \"/c/Program Files/Amazon/AWSCLIV2/aws.exe\" logs tail /aws/lambda/eat-app-generate-ai-comment --since 20m --region ap-northeast-1 --format short)",
+      "Bash(MSYS_NO_PATHCONV=1 /c/Program Files/Amazon/AWSCLIV2/aws.exe lambda *)",
+      "Bash(sed -i 's/testuser01@example.com/testuser02@example.com/g' \"/c/Users/hp/AppData/Local/Temp/claude/C--Users-hp-app-eat-app/787be754-a341-4123-a852-69a1bb04411f/scratchpad/verify.sh\")",
+      "Bash(bash \"/c/Users/hp/AppData/Local/Temp/claude/C--Users-hp-app-eat-app/787be754-a341-4123-a852-69a1bb04411f/scratchpad/verify.sh\")",
+      "Read(//c/Users/hp/app/eat-app-frontend/**)",
+      "Bash(npm install *)",
+      "Bash(rm -rf src/mock)",
+      "Bash(npm run *)",
+      "Bash(node test-auth.mjs)",
+      "Bash(echo \"exit: $?\")",
+      "Bash(rm -f test-auth.mjs)",
+      "Bash(bash \"/c/Users/hp/AppData/Local/Temp/claude/C--Users-hp-app-eat-app/787be754-a341-4123-a852-69a1bb04411f/scratchpad/cleanup.sh\" 2>&1)"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+# CDK asset staging / synth output
+cdk.out/
+*.d.ts
+*.js
+!jest.config.js
+
+# dependencies
+node_modules/
+
+# CDK context cache (may contain account-specific data)
+cdk.context.json
+
+# logs / env
+*.log
+.env
+.env.*
+
+# OS files
+.DS_Store

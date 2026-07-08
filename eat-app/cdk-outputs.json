@@ -1,0 +1,20 @@
+{
+  "EatAppAuthStack": {
+    "UserPoolClientId": "39g0qd1min5jcnl5om9cq1grg0",
+    "UserPoolId": "ap-northeast-1_AvhvRAJ6r",
+    "ExportsOutputRefUserPoolWebClient4C9370B02E2C9FF9": "39g0qd1min5jcnl5om9cq1grg0",
+    "ExportsOutputRefUserPool6BA7E5F296FD7236": "ap-northeast-1_AvhvRAJ6r"
+  },
+  "EatAppDataStack": {
+    "TableName": "MealDiaryTable",
+    "ExportsOutputFnGetAttPhotoBucket465738B3ArnBE552CFC": "arn:aws:s3:::eatappdatastack-photobucket465738b3-gcls75pgjonb",
+    "ExportsOutputFnGetAttMealDiaryTableCD3BD1EEArn35DB6659": "arn:aws:dynamodb:ap-northeast-1:119672615780:table/MealDiaryTable",
+    "ExportsOutputRefPhotoBucket465738B3809BC70E": "eatappdatastack-photobucket465738b3-gcls75pgjonb",
+    "ExportsOutputRefMealDiaryTableCD3BD1EEF17D4163": "MealDiaryTable",
+    "PhotoBucketName": "eatappdatastack-photobucket465738b3-gcls75pgjonb"
+  },
+  "EatAppApiStack": {
+    "ApiBaseUrl": "https://18k1ml0hek.execute-api.ap-northeast-1.amazonaws.com",
+    "GeminiSecretName": "eat-app/gemini-api-key"
+  }
+}
