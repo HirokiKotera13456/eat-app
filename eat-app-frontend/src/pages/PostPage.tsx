@@ -138,8 +138,8 @@ export function PostPage() {
               <Button variant="outline" className="flex-1" onClick={handleReset}>
                 <Plus className="size-4" /> 新しく投稿
               </Button>
-              <Link to="/history" className={buttonVariants({ variant: 'secondary', className: 'flex-1' })}>
-                <CalendarDays className="size-4" /> 履歴を見る
+              <Link to="/me" className={buttonVariants({ variant: 'secondary', className: 'flex-1' })}>
+                <CalendarDays className="size-4" /> マイページ
               </Link>
             </div>
           )}

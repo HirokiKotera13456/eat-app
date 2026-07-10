@@ -1,48 +1,39 @@
 import * as React from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { UtensilsCrossed, CalendarDays, LogOut, KeyRound } from 'lucide-react';
+import { Home, Search, PlusSquare, User, LogOut, KeyRound } from 'lucide-react';
 import { useAuth } from '@/auth/AuthProvider';
 import { Button } from '@/components/ui/button';
 import { ChangePasswordDialog } from '@/components/ChangePasswordDialog';
 import { cn } from '@/lib/utils';
 
 /**
- * 共通レイアウト。上部にブランドとナビ（投稿 / 履歴）、パスワード変更、ログアウト。
- * 認証済みルートの外枠として <Outlet/> で各ページを描画する。
+ * 共通レイアウト。上部にブランド、下部ナビ(フィード/さがす/投稿/マイページ)。
+ * 設計理由: ソーシャル化に伴い SNS 的な下部タブに再編。パスワード変更・ログアウトは
+ *   上部の右端にまとめる。
  */
+const navItems = [
+  { to: '/', icon: Home, label: 'フィード', end: true },
+  { to: '/search', icon: Search, label: 'さがす', end: false },
+  { to: '/post', icon: PlusSquare, label: '投稿', end: false },
+  { to: '/me', icon: User, label: 'マイページ', end: false },
+];
+
 export function AppShell() {
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
   const navigate = useNavigate();
   const [pwOpen, setPwOpen] = React.useState(false);
 
-  const navClass = ({ isActive }: { isActive: boolean }) =>
-    cn(
-      'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
-      isActive ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground hover:text-foreground',
-    );
-
   return (
     <div className="min-h-dvh bg-background">
-      <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur">
-        <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
+      <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur">
+        <div className="mx-auto flex max-w-md items-center justify-between px-4 py-3">
           <NavLink to="/" className="flex items-center gap-2 font-bold">
             <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
               🍽️
             </span>
             <span className="tracking-tight">今日の一皿</span>
           </NavLink>
-
-          <nav className="flex items-center gap-1">
-            <NavLink to="/" end className={navClass}>
-              <UtensilsCrossed className="size-4" /> <span className="hidden sm:inline">投稿</span>
-            </NavLink>
-            <NavLink to="/history" className={navClass}>
-              <CalendarDays className="size-4" /> <span className="hidden sm:inline">履歴</span>
-            </NavLink>
-            <div className="mx-1 h-5 w-px bg-border" />
-            <span className="hidden max-w-32 truncate px-2 text-sm text-muted-foreground md:inline">
-              {user?.email}
-            </span>
+          <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" aria-label="パスワード変更" onClick={() => setPwOpen(true)}>
               <KeyRound className="size-4" />
             </Button>
@@ -57,13 +48,40 @@ export function AppShell() {
             >
               <LogOut className="size-4" />
             </Button>
-          </nav>
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-2xl px-4 py-6">
+      <main className="mx-auto w-full max-w-md px-4 py-5 pb-24">
         <Outlet />
       </main>
+
+      {/* 下部タブ */}
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/90 backdrop-blur">
+        <div className="mx-auto flex max-w-md items-center justify-around px-2">
+          {navItems.map(({ to, icon: Icon, label, end }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              aria-label={label}
+              className={({ isActive }) =>
+                cn(
+                  'flex flex-1 flex-col items-center gap-0.5 py-2.5 text-[10px] transition-colors',
+                  isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
+                )
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <Icon className="size-6" strokeWidth={isActive ? 2.5 : 2} />
+                  <span>{label}</span>
+                </>
+              )}
+            </NavLink>
+          ))}
+        </div>
+      </nav>
 
       <ChangePasswordDialog open={pwOpen} onClose={() => setPwOpen(false)} />
     </div>

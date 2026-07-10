@@ -27,6 +27,27 @@ export interface Persona {
   name: string;
 }
 
+// === ソーシャル ===
+export interface UserSummary {
+  user_id: string;
+  display_name: string;
+}
+
+export interface Profile {
+  user_id: string;
+  display_name: string;
+  followers_count: number;
+  following_count: number;
+  is_setup?: boolean; // GET /me のとき、表示名設定済みか
+  is_me?: boolean; // GET /users/{id} のとき、自分自身か
+  is_following?: boolean; // GET /users/{id} のとき、自分がフォロー中か
+}
+
+/** フィードの1件 = 投稿 + 投稿者情報。 */
+export interface FeedItem extends Meal {
+  author: UserSummary;
+}
+
 /** モック API が上限超過時に投げるエラー(本物の 429 に相当)。 */
 export class RateLimitError extends Error {
   constructor(

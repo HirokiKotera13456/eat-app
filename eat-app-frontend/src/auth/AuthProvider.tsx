@@ -1,11 +1,12 @@
 import * as React from 'react';
+import type { Profile } from '@/types';
 import * as cognito from './cognito';
+import { getMe } from '@/lib/api';
 
 /**
- * 認証状態のプロバイダ(Cognito 実装)。
- * 設計理由: 起動時に既存セッションの有効性を確認してからログイン状態を確定する。
- *   確認前に画面を出さないよう loading を持つ。サインアップ/リセット等の一発処理は
- *   cognito.ts を直接呼び、状態が変わるログイン/ログアウトのみここで管理する。
+ * 認証 + プロフィール状態のプロバイダ(Cognito 実装)。
+ * 設計理由: 起動時に既存セッションの有効性を確認し、ログイン中なら自分のプロフィール
+ *   (表示名の設定有無)も取得する。表示名未設定なら App 側のゲートで設定画面に誘導する。
  */
 interface AuthUser {
   email: string;
@@ -14,8 +15,10 @@ interface AuthUser {
 interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
+  profile: Profile | null;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
+  refreshProfile: () => Promise<void>;
 }
 
 const AuthContext = React.createContext<AuthContextValue | null>(null);
@@ -23,32 +26,52 @@ const AuthContext = React.createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = React.useState<AuthUser | null>(null);
   const [loading, setLoading] = React.useState(true);
+  const [profile, setProfile] = React.useState<Profile | null>(null);
 
-  // 起動時: 有効なセッションがあればログイン状態にする。
+  const refreshProfile = React.useCallback(async () => {
+    try {
+      setProfile(await getMe());
+    } catch {
+      setProfile(null);
+    }
+  }, []);
+
+  // 起動時: 有効なセッションがあればログイン状態 + プロフィール取得。
   React.useEffect(() => {
     let active = true;
-    cognito.getIdToken().then((token) => {
+    cognito.getIdToken().then(async (token) => {
       if (!active) return;
       const email = cognito.getCurrentUserEmail();
-      setUser(token && email ? { email } : null);
-      setLoading(false);
+      if (token && email) {
+        setUser({ email });
+        await refreshProfile();
+      }
+      if (active) setLoading(false);
     });
     return () => {
       active = false;
     };
-  }, []);
+  }, [refreshProfile]);
 
-  const login = React.useCallback(async (email: string, password: string) => {
-    await cognito.signIn(email, password);
-    setUser({ email });
-  }, []);
+  const login = React.useCallback(
+    async (email: string, password: string) => {
+      await cognito.signIn(email, password);
+      setUser({ email });
+      await refreshProfile();
+    },
+    [refreshProfile],
+  );
 
   const logout = React.useCallback(() => {
     cognito.signOut();
     setUser(null);
+    setProfile(null);
   }, []);
 
-  const value = React.useMemo(() => ({ user, loading, login, logout }), [user, loading, login, logout]);
+  const value = React.useMemo(
+    () => ({ user, loading, profile, login, logout, refreshProfile }),
+    [user, loading, profile, login, logout, refreshProfile],
+  );
   return <AuthContext value={value}>{children}</AuthContext>;
 }
 

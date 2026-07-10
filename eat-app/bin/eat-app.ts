@@ -3,6 +3,7 @@ import * as cdk from 'aws-cdk-lib';
 import { DataStack } from '../lib/data-stack';
 import { AuthStack } from '../lib/auth-stack';
 import { ApiStack } from '../lib/api-stack';
+import { HostingStack } from '../lib/hosting-stack';
 
 /**
  * CDK アプリのエントリーポイント。
@@ -34,5 +35,8 @@ new ApiStack(app, 'EatAppApiStack', {
   userPool: authStack.userPool,
   userPoolClient: authStack.userPoolClient,
 });
+
+// 4. ホスティング層: フロント(dist)を S3 + CloudFront で HTTPS 配信。他スタックと独立。
+new HostingStack(app, 'EatAppHostingStack', { env });
 
 app.synth();

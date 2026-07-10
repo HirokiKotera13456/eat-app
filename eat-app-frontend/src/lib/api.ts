@@ -1,4 +1,4 @@
-import type { Meal } from '@/types';
+import type { Meal, Profile, UserSummary, FeedItem } from '@/types';
 import { RateLimitError } from '@/types';
 import { config } from '@/config';
 import { getIdToken } from '@/auth/cognito';
@@ -83,4 +83,86 @@ export async function getMeals(): Promise<{ meals: Meal[]; aiCommentCountToday: 
   if (!res.ok) throw new Error(`一覧の取得に失敗しました (${res.status})`);
   const data = (await res.json()) as { meals: Meal[]; ai_comment_count_today?: number };
   return { meals: data.meals, aiCommentCountToday: data.ai_comment_count_today ?? 0 };
+}
+
+// === ソーシャル ===
+/** JWT を付けて API を叩く共通ヘルパ。 */
+async function apiFetch(path: string, init?: RequestInit): Promise<Response> {
+  return fetch(`${config.apiBaseUrl}${path}`, {
+    ...init,
+    headers: { ...(init?.headers ?? {}), ...(await authHeader()) },
+  });
+}
+
+async function errorMessage(res: Response, fallback: string): Promise<string> {
+  const body = (await res.json().catch(() => ({}))) as { message?: string };
+  return body.message ?? `${fallback} (${res.status})`;
+}
+
+/** 自分のプロフィール(display_name が空/is_setup=false なら未設定)。 */
+export async function getMe(): Promise<Profile> {
+  const res = await apiFetch('/me');
+  if (!res.ok) throw new Error(await errorMessage(res, 'プロフィール取得に失敗しました'));
+  return (await res.json()) as Profile;
+}
+
+/** 表示名を設定/変更。 */
+export async function updateMe(displayName: string): Promise<void> {
+  const res = await apiFetch('/me', {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ display_name: displayName }),
+  });
+  if (!res.ok) throw new Error(await errorMessage(res, '更新に失敗しました'));
+}
+
+/** 表示名で前方一致検索。 */
+export async function searchUsers(q: string): Promise<UserSummary[]> {
+  if (!q.trim()) return [];
+  const res = await apiFetch(`/users?q=${encodeURIComponent(q.trim())}`);
+  if (!res.ok) throw new Error(await errorMessage(res, '検索に失敗しました'));
+  return ((await res.json()) as { users: UserSummary[] }).users;
+}
+
+/** 対象ユーザーのプロフィール(is_following 付き)。 */
+export async function getUserProfile(userId: string): Promise<Profile> {
+  const res = await apiFetch(`/users/${encodeURIComponent(userId)}`);
+  if (!res.ok) throw new Error(await errorMessage(res, 'プロフィール取得に失敗しました'));
+  return (await res.json()) as Profile;
+}
+
+/** 対象ユーザーの投稿一覧。 */
+export async function getUserMeals(userId: string): Promise<Meal[]> {
+  const res = await apiFetch(`/users/${encodeURIComponent(userId)}/meals`);
+  if (!res.ok) throw new Error(await errorMessage(res, '投稿の取得に失敗しました'));
+  return ((await res.json()) as { meals: Meal[] }).meals;
+}
+
+export async function followUser(userId: string): Promise<void> {
+  const res = await apiFetch(`/users/${encodeURIComponent(userId)}/follow`, { method: 'POST' });
+  if (!res.ok) throw new Error(await errorMessage(res, 'フォローに失敗しました'));
+}
+
+export async function unfollowUser(userId: string): Promise<void> {
+  const res = await apiFetch(`/users/${encodeURIComponent(userId)}/follow`, { method: 'DELETE' });
+  if (!res.ok) throw new Error(await errorMessage(res, 'アンフォローに失敗しました'));
+}
+
+export async function getFollowing(): Promise<UserSummary[]> {
+  const res = await apiFetch('/me/following');
+  if (!res.ok) throw new Error(await errorMessage(res, '取得に失敗しました'));
+  return ((await res.json()) as { users: UserSummary[] }).users;
+}
+
+export async function getFollowers(): Promise<UserSummary[]> {
+  const res = await apiFetch('/me/followers');
+  if (!res.ok) throw new Error(await errorMessage(res, '取得に失敗しました'));
+  return ((await res.json()) as { users: UserSummary[] }).users;
+}
+
+/** フォロー中ユーザーのタイムライン。 */
+export async function getFeed(): Promise<FeedItem[]> {
+  const res = await apiFetch('/feed');
+  if (!res.ok) throw new Error(await errorMessage(res, 'フィード取得に失敗しました'));
+  return ((await res.json()) as { items: FeedItem[] }).items;
 }

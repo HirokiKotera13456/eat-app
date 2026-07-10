@@ -19,7 +19,9 @@
       "Bash(node test-auth.mjs)",
       "Bash(echo \"exit: $?\")",
       "Bash(rm -f test-auth.mjs)",
-      "Bash(bash \"/c/Users/hp/AppData/Local/Temp/claude/C--Users-hp-app-eat-app/787be754-a341-4123-a852-69a1bb04411f/scratchpad/cleanup.sh\" 2>&1)"
+      "Bash(bash \"/c/Users/hp/AppData/Local/Temp/claude/C--Users-hp-app-eat-app/787be754-a341-4123-a852-69a1bb04411f/scratchpad/cleanup.sh\" 2>&1)",
+      "Bash(curl -s -I https://d5u25wligif4p.cloudfront.net/)",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}\\\\n\" \"https://eatapphostingstack-sitebucket397a1860-hnqck8z7hkxf.s3.ap-northeast-1.amazonaws.com/index.html\")"
     ]
   }
 }

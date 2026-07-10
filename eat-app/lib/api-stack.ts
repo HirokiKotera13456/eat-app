@@ -107,6 +107,23 @@ export class ApiStack extends cdk.Stack {
       BUCKET_NAME: photoBucket.bucketName,
     }, 10);
 
+    // --- profile(プロフィール設定 + 表示名検索)---
+    const profileFn = makeFunction('ProfileFunction', 'profile', 'eat-app-profile', {
+      TABLE_NAME: table.tableName,
+    }, 10);
+
+    // --- follow(フォロー/アンフォロー + 一覧)---
+    const followFn = makeFunction('FollowFunction', 'follow', 'eat-app-follow', {
+      TABLE_NAME: table.tableName,
+    }, 10);
+
+    // --- feed(タイムライン + 他ユーザーの投稿)---
+    // 設計理由: 複数ユーザー分の Query + 署名付きURL 発行があるため少し長めのタイムアウト。
+    const feedFn = makeFunction('FeedFunction', 'feed', 'eat-app-feed', {
+      TABLE_NAME: table.tableName,
+      BUCKET_NAME: photoBucket.bucketName,
+    }, 15);
+
     // === 最小権限の付与(grant ヘルパで必要なアクションのみ) ===
     // postMeal: 署名付き PUT 用の S3 書き込み + DynamoDB 書き込み
     photoBucket.grantPut(postMealFn);
@@ -121,6 +138,14 @@ export class ApiStack extends cdk.Stack {
     table.grantReadData(getMealsFn);
     photoBucket.grantRead(getMealsFn);
 
+    // profile / follow: プロフィール・エッジの読み書き
+    table.grantReadWriteData(profileFn);
+    table.grantReadWriteData(followFn);
+
+    // feed: DynamoDB 読み取り + S3 読み取り(写真の署名付き GET URL 発行)
+    table.grantReadData(feedFn);
+    photoBucket.grantRead(feedFn);
+
     // === API Gateway (HTTP API) ===
     // 設計理由: REST API より安価な HTTP API を採用。フロント(別オリジン)から
     //   叩けるよう CORS を有効化する。
@@ -128,7 +153,13 @@ export class ApiStack extends cdk.Stack {
       apiName: 'eat-app-api',
       corsPreflight: {
         allowOrigins: ['*'], // 本番ではフロントの実ドメインに絞る。
-        allowMethods: [CorsHttpMethod.GET, CorsHttpMethod.POST, CorsHttpMethod.OPTIONS],
+        allowMethods: [
+          CorsHttpMethod.GET,
+          CorsHttpMethod.POST,
+          CorsHttpMethod.PUT,
+          CorsHttpMethod.DELETE,
+          CorsHttpMethod.OPTIONS,
+        ],
         allowHeaders: ['authorization', 'content-type'],
       },
     });
@@ -162,6 +193,28 @@ export class ApiStack extends cdk.Stack {
       integration: new HttpLambdaIntegration('GenerateAiCommentIntegration', generateAiCommentFn),
       authorizer,
     });
+
+    // === ソーシャル: プロフィール ===
+    const profileIntegration = new HttpLambdaIntegration('ProfileIntegration', profileFn);
+    httpApi.addRoutes({ path: '/me', methods: [HttpMethod.GET, HttpMethod.PUT], integration: profileIntegration, authorizer });
+    httpApi.addRoutes({ path: '/users', methods: [HttpMethod.GET], integration: profileIntegration, authorizer });
+    httpApi.addRoutes({ path: '/users/{userId}', methods: [HttpMethod.GET], integration: profileIntegration, authorizer });
+
+    // === ソーシャル: フォロー ===
+    const followIntegration = new HttpLambdaIntegration('FollowIntegration', followFn);
+    httpApi.addRoutes({
+      path: '/users/{userId}/follow',
+      methods: [HttpMethod.POST, HttpMethod.DELETE],
+      integration: followIntegration,
+      authorizer,
+    });
+    httpApi.addRoutes({ path: '/me/following', methods: [HttpMethod.GET], integration: followIntegration, authorizer });
+    httpApi.addRoutes({ path: '/me/followers', methods: [HttpMethod.GET], integration: followIntegration, authorizer });
+
+    // === ソーシャル: フィード / 他ユーザーの投稿 ===
+    const feedIntegration = new HttpLambdaIntegration('FeedIntegration', feedFn);
+    httpApi.addRoutes({ path: '/feed', methods: [HttpMethod.GET], integration: feedIntegration, authorizer });
+    httpApi.addRoutes({ path: '/users/{userId}/meals', methods: [HttpMethod.GET], integration: feedIntegration, authorizer });
 
     // フロントの設定で使う API のベース URL を出力。
     new cdk.CfnOutput(this, 'ApiBaseUrl', { value: httpApi.apiEndpoint });
