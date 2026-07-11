@@ -18,7 +18,7 @@ export function StreakBanner({ meals, className }: { meals: Meal[]; className?: 
   return (
     <div
       className={cn(
-        'rounded-2xl border border-orange-200 bg-gradient-to-br from-amber-50 to-orange-100 p-4 dark:border-orange-900/40 dark:from-neutral-900 dark:to-neutral-800',
+        'rounded-2xl border border-orange-200/70 bg-gradient-to-br from-white to-amber-50 p-4 dark:border-orange-900/40 dark:from-neutral-900 dark:to-neutral-800',
         className,
       )}
     >

@@ -48,7 +48,7 @@ export function FeedPage() {
       {items.map((it, i) => (
         <div key={`${it.author.user_id}-${it.date}-${i}`} className="space-y-2">
           <Link to={`/users/${it.author.user_id}`} className="flex items-center gap-2">
-            <div className="grid size-8 place-items-center rounded-full bg-gradient-to-tr from-amber-200 to-orange-300 text-base">
+            <div className="grid size-8 place-items-center rounded-full bg-gradient-to-tr from-amber-100 to-orange-200 text-base">
               {APP_EMOJI}
             </div>
             <span className="font-semibold">{it.author.display_name || '(名前未設定)'}</span>

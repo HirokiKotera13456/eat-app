@@ -28,7 +28,7 @@ export function ProfileView({
     <div className="space-y-5">
       {/* ヘッダ */}
       <div className="flex items-center gap-4">
-        <div className="grid size-20 shrink-0 place-items-center rounded-full bg-gradient-to-tr from-amber-200 via-amber-400 to-orange-300 text-3xl shadow">
+        <div className="grid size-20 shrink-0 place-items-center rounded-full bg-gradient-to-tr from-amber-100 via-amber-200 to-orange-200 text-3xl shadow">
           {APP_EMOJI}
         </div>
         <div className="min-w-0 flex-1">
