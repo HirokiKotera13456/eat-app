@@ -1,9 +1,10 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* 設計理由: 参考サイト（エームサービス調理師採用「たくさんつくろう。おいしいエール。」）の
-   “温かく前向き・食×応援・親しみやすいゴシック” という雰囲気に寄せたテーマ。
-   アクセントは食欲をそそる朱色（バーミリオン）、背景はクリーム。配置は変えずに配色だけ変更。 */
+/* 設計理由: ペット(犬)アプリ「今日のうちの子」のテーマ。
+   “あたたかく親しみやすい・うちの子といる毎日” の雰囲気。アクセントはゴールデン
+   レトリバーのような温かいゴールデンブラウン、背景はミルククリーム。犬の毛色を思わせる
+   配色で、写真(被写体=犬)を引き立てる。配置は変えずに配色だけ変更。 */
 @custom-variant dark (&:is(.dark *));
 
 :root {
@@ -16,20 +17,20 @@
   --popover: oklch(0.995 0.008 82);
   --popover-foreground: oklch(0.27 0.03 48);
 
-  --primary: oklch(0.63 0.2 40);
-  --primary-foreground: oklch(0.99 0.012 82);
-  --secondary: oklch(0.95 0.035 68);
-  --secondary-foreground: oklch(0.34 0.05 46);
-  --muted: oklch(0.95 0.02 76);
-  --muted-foreground: oklch(0.52 0.03 54);
-  --accent: oklch(0.93 0.055 58);
-  --accent-foreground: oklch(0.34 0.07 44);
+  --primary: oklch(0.62 0.11 72);
+  --primary-foreground: oklch(0.99 0.012 85);
+  --secondary: oklch(0.94 0.035 78);
+  --secondary-foreground: oklch(0.36 0.05 62);
+  --muted: oklch(0.95 0.02 82);
+  --muted-foreground: oklch(0.52 0.03 66);
+  --accent: oklch(0.92 0.05 74);
+  --accent-foreground: oklch(0.36 0.06 60);
   --destructive: oklch(0.57 0.22 27);
   --destructive-foreground: oklch(0.99 0.012 82);
 
-  --border: oklch(0.9 0.022 70);
-  --input: oklch(0.9 0.022 70);
-  --ring: oklch(0.63 0.2 40);
+  --border: oklch(0.9 0.02 78);
+  --input: oklch(0.9 0.02 78);
+  --ring: oklch(0.62 0.11 72);
 
   --chart-1: oklch(0.63 0.2 40);
   --chart-2: oklch(0.68 0.14 130);
@@ -46,20 +47,20 @@
   --popover: oklch(0.25 0.022 46);
   --popover-foreground: oklch(0.95 0.015 78);
 
-  --primary: oklch(0.68 0.19 44);
-  --primary-foreground: oklch(0.2 0.02 44);
-  --secondary: oklch(0.3 0.025 50);
-  --secondary-foreground: oklch(0.95 0.015 78);
-  --muted: oklch(0.3 0.02 50);
-  --muted-foreground: oklch(0.72 0.02 70);
-  --accent: oklch(0.34 0.04 52);
-  --accent-foreground: oklch(0.95 0.015 78);
+  --primary: oklch(0.72 0.12 76);
+  --primary-foreground: oklch(0.22 0.03 62);
+  --secondary: oklch(0.3 0.025 62);
+  --secondary-foreground: oklch(0.95 0.015 82);
+  --muted: oklch(0.3 0.02 62);
+  --muted-foreground: oklch(0.72 0.02 76);
+  --accent: oklch(0.34 0.04 66);
+  --accent-foreground: oklch(0.95 0.015 82);
   --destructive: oklch(0.62 0.2 27);
   --destructive-foreground: oklch(0.98 0.012 82);
 
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.68 0.19 44);
+  --ring: oklch(0.72 0.12 76);
 
   --chart-1: oklch(0.68 0.19 44);
   --chart-2: oklch(0.7 0.14 130);

@@ -8,8 +8,8 @@
 /** アプリ表示名(作業名。確定時はここを変えるだけ)。 */
 export const APP_NAME = '今日のうちの子';
 
-/** ロゴ・アバターのフォールバックに使う絵文字。 */
-export const APP_EMOJI = '🐾';
+/** ロゴ・アバターのフォールバックに使う絵文字(犬モチーフ)。 */
+export const APP_EMOJI = '🐶';
 
 /**
  * 公開URL。共有カードの透かし & Web Share の url に使う流入導線。

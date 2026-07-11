@@ -117,7 +117,7 @@ export function LoginPage() {
   const showNewPassword = mode === 'reset';
 
   return (
-    <div className="grid min-h-dvh place-items-center bg-gradient-to-br from-amber-50 via-orange-50 to-rose-50 p-4 dark:from-neutral-900 dark:via-neutral-900 dark:to-neutral-800">
+    <div className="grid min-h-dvh place-items-center bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100 p-4 dark:from-neutral-900 dark:via-neutral-900 dark:to-neutral-800">
       <div className="w-full max-w-sm rounded-3xl border border-border bg-card p-8 shadow-xl">
         <div className="mb-6 text-center">
           <div className="mx-auto mb-3 grid size-16 place-items-center rounded-2xl bg-primary text-3xl shadow-lg">

@@ -54,7 +54,7 @@ export function PhotoUploader({
         <div className="flex flex-col items-center gap-2 text-muted-foreground">
           <ImagePlus className="size-10" />
           <span className="text-sm font-medium">写真を選ぶ</span>
-          <span className="text-xs">タップして今日の一皿をアップロード</span>
+          <span className="text-xs">タップしてうちの子の写真をアップロード</span>
         </div>
       )}
     </label>

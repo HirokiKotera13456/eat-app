@@ -39,17 +39,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // 起動時: 有効なセッションがあればログイン状態 + プロフィール取得。
   React.useEffect(() => {
     let active = true;
-    cognito.getIdToken().then(async (token) => {
-      if (!active) return;
-      const email = cognito.getCurrentUserEmail();
-      if (token && email) {
-        setUser({ email });
-        await refreshProfile();
-      }
+
+    // 保険: セッション確認(Cognito のトークン更新は内部でネットワークを叩く)が
+    //   モバイル回線などで固まっても、ローディングが永久に続かないようにする。
+    //   一定時間で必ず loading を解除し、未ログイン扱いでログイン画面へ進める。
+    const guard = setTimeout(() => {
       if (active) setLoading(false);
-    });
+    }, 8000);
+
+    const finish = () => {
+      if (!active) return;
+      clearTimeout(guard);
+      setLoading(false);
+    };
+
+    cognito
+      .getIdToken()
+      .then(async (token) => {
+        if (!active) return;
+        const email = cognito.getCurrentUserEmail();
+        if (token && email) {
+          setUser({ email });
+          await refreshProfile();
+        }
+        finish();
+      })
+      .catch(finish);
+
     return () => {
       active = false;
+      clearTimeout(guard);
     };
   }, [refreshProfile]);
 

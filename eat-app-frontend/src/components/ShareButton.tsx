@@ -78,7 +78,7 @@ function buildShareText(meal: Meal): string {
   if (meal.ai_comment.trim()) {
     return `${persona}にこう言われた✨\n「${meal.ai_comment}」\n#${APP_NAME}`;
   }
-  return `${APP_NAME} でうちの子を記録中🐾`;
+  return `${APP_NAME} でうちの子を記録中🐶`;
 }
 
 function downloadBlob(blob: Blob, filename: string) {

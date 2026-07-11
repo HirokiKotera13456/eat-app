@@ -25,7 +25,7 @@ export function FoodImage({
     return (
       <div
         className={cn(
-          'grid place-items-center bg-gradient-to-br from-amber-200 via-orange-300 to-rose-300 text-5xl',
+          'grid place-items-center bg-gradient-to-br from-amber-200 via-amber-400 to-orange-300 text-5xl',
           className,
         )}
         aria-label={alt}

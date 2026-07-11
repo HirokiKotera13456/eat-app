@@ -15,6 +15,11 @@ import * as s3deploy from 'aws-cdk-lib/aws-s3-deployment';
  * - SPA なので 403/404 を index.html(200)にフォールバックし、/history 等の
  *   直アクセスでもクライアントルーティングが効くようにする。
  * - BucketDeployment で dist を自動アップロードし、デプロイ毎に CDN キャッシュを無効化。
+ * - キャッシュ戦略(重要): ハッシュ付きの assets は immutable で長期キャッシュ、
+ *   index.html は no-cache にする。これをしないと、再訪ブラウザが古い index.html を
+ *   握ったまま古いバンドル名を要求 → その JS は消えていて 404 → SPA フォールバックで
+ *   index.html(HTML)が JS として返り、アプリが起動できず“固まる/ループする”事故になる。
+ *   さらに旧 assets を prune せず残し、移行期のユーザーが 404 を踏まないようにする。
  */
 export class HostingStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
@@ -48,12 +53,31 @@ export class HostingStack extends cdk.Stack {
       priceClass: cloudfront.PriceClass.PRICE_CLASS_200,
     });
 
-    // dist を S3 へアップロード + デプロイ毎に CloudFront キャッシュを無効化。
-    new s3deploy.BucketDeployment(this, 'DeploySite', {
-      sources: [s3deploy.Source.asset(path.join(__dirname, '..', '..', 'eat-app-frontend', 'dist'))],
+    const distPath = path.join(__dirname, '..', '..', 'eat-app-frontend', 'dist');
+
+    // 1) ハッシュ付きアセット(assets/*): 内容が変わればファイル名も変わるので
+    //    immutable で1年キャッシュしてよい。prune:false で旧バンドルも残す
+    //    (移行期に古い index.html を握ったユーザーが 404 を踏まないため)。
+    new s3deploy.BucketDeployment(this, 'DeployAssets', {
+      sources: [s3deploy.Source.asset(distPath, { exclude: ['index.html'] })],
+      destinationBucket: siteBucket,
+      cacheControl: [
+        s3deploy.CacheControl.setPublic(),
+        s3deploy.CacheControl.maxAge(cdk.Duration.days(365)),
+        s3deploy.CacheControl.immutable(),
+      ],
+      prune: false,
+    });
+
+    // 2) index.html: no-cache で毎回再検証。再訪時に必ず最新のバンドル名を読ませる。
+    //    こちらでデプロイ毎に CloudFront キャッシュ(/*)を無効化する。
+    new s3deploy.BucketDeployment(this, 'DeployHtml', {
+      sources: [s3deploy.Source.asset(distPath, { exclude: ['assets/**'] })],
       destinationBucket: siteBucket,
       distribution,
       distributionPaths: ['/*'],
+      cacheControl: [s3deploy.CacheControl.setPublic(), s3deploy.CacheControl.noCache()],
+      prune: false,
     });
 
     new cdk.CfnOutput(this, 'SiteUrl', {
