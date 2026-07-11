@@ -2,9 +2,11 @@ import * as React from 'react';
 import type { ReactNode } from 'react';
 import type { Meal, Profile } from '@/types';
 import { Heatmap } from '@/components/Heatmap';
-import { MealCard } from '@/components/MealCard';
+import { ShareableCard } from '@/components/ShareableCard';
 import { FoodImage } from '@/components/FoodImage';
 import { Modal } from '@/components/ui/modal';
+import { StreakBanner } from '@/components/StreakBanner';
+import { APP_EMOJI } from '@/lib/brand';
 
 /**
  * プロフィール表示(自分/他人で共通)。ヘッダ(表示名・カウント・アクション)+
@@ -27,7 +29,7 @@ export function ProfileView({
       {/* ヘッダ */}
       <div className="flex items-center gap-4">
         <div className="grid size-20 shrink-0 place-items-center rounded-full bg-gradient-to-tr from-amber-200 via-orange-300 to-rose-300 text-3xl shadow">
-          🍽️
+          {APP_EMOJI}
         </div>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-xl font-bold">{profile.display_name || '(名前未設定)'}</h1>
@@ -45,6 +47,9 @@ export function ProfileView({
           {action && <div className="mt-2">{action}</div>}
         </div>
       </div>
+
+      {/* ストリーク(連続投稿)*/}
+      <StreakBanner meals={meals} />
 
       {/* ヒートマップ */}
       <div className="rounded-xl border border-border bg-card p-4">
@@ -69,7 +74,7 @@ export function ProfileView({
       )}
 
       <Modal open={!!selectedMeal} onClose={() => setSelected(null)}>
-        {selectedMeal && <MealCard meal={selectedMeal} />}
+        {selectedMeal && <ShareableCard meal={selectedMeal} />}
       </Modal>
     </div>
   );

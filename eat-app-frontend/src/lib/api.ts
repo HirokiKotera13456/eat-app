@@ -56,13 +56,19 @@ export async function postMeal(input: { userComment: string; file: File }): Prom
 /**
  * generateAiComment: AIコメントを生成。
  * free 上限超過時、バックエンドは 429 を返すので RateLimitError に変換する。
+ *
+ * 設計理由: persona(ペルソナID)を渡すと、そのキャラでコメントを生成する。
+ *   ルートは増やさず POST 本体で受け渡す(バックエンドはホワイトリスト照合し、
+ *   未指定/未知なら既定ペルソナに丸める)。
  */
 export async function generateAiComment(
   date: string,
+  persona?: string,
 ): Promise<{ aiComment: string; aiPersona: string }> {
   const res = await fetch(`${config.apiBaseUrl}/meals/${date}/ai-comment`, {
     method: 'POST',
-    headers: { ...(await authHeader()) },
+    headers: { 'content-type': 'application/json', ...(await authHeader()) },
+    body: JSON.stringify(persona ? { persona } : {}),
   });
   if (res.status === 429) {
     throw new RateLimitError('本日のAIコメントは上限に達しました（無料プランは1日1回）', FREE_LIMIT);

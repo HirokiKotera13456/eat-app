@@ -6,6 +6,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import * as cognito from '@/auth/cognito';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { APP_NAME, APP_EMOJI } from '@/lib/brand';
 
 type Mode = 'login' | 'signup' | 'confirm' | 'forgot' | 'reset';
 
@@ -120,9 +121,9 @@ export function LoginPage() {
       <div className="w-full max-w-sm rounded-3xl border border-border bg-card p-8 shadow-xl">
         <div className="mb-6 text-center">
           <div className="mx-auto mb-3 grid size-16 place-items-center rounded-2xl bg-primary text-3xl shadow-lg">
-            🍽️
+            {APP_EMOJI}
           </div>
-          <h1 className="text-3xl font-black tracking-tight">今日の一皿</h1>
+          <h1 className="text-3xl font-black tracking-tight">{APP_NAME}</h1>
           <p className="mt-2 text-sm font-medium text-muted-foreground">{TITLES[mode]}</p>
         </div>
 

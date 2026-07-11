@@ -1,7 +1,11 @@
 import { Sparkles, Quote } from 'lucide-react';
 import type { Meal } from '@/types';
 import { cn } from '@/lib/utils';
+import { APP_NAME, APP_EMOJI, APP_URL } from '@/lib/brand';
 import { FoodImage } from './FoodImage';
+
+/** 透かし用に URL からスキーム(https://)を除いたホスト表記にする。 */
+const watermarkUrl = APP_URL.replace(/^https?:\/\//, '');
 
 /** yyyy-mm-dd → 「2026年7月7日 (火)」 */
 function formatDate(dateKey: string): string {
@@ -34,7 +38,9 @@ export function MealCard({ meal, className }: { meal: Meal; className?: string }
 
       {/* 上部: ブランド + 日付 */}
       <div className="absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-black/50 to-transparent p-4 text-white">
-        <span className="text-sm font-semibold tracking-wide drop-shadow">🍽️ 今日の一皿</span>
+        <span className="text-sm font-semibold tracking-wide drop-shadow">
+          {APP_EMOJI} {APP_NAME}
+        </span>
         <span className="text-xs font-medium text-white/90 drop-shadow">{formatDate(meal.date)}</span>
       </div>
 
@@ -55,6 +61,10 @@ export function MealCard({ meal, className }: { meal: Meal; className?: string }
         ) : (
           <p className="text-xl font-semibold leading-relaxed drop-shadow-md">{meal.user_comment}</p>
         )}
+        {/* 透かし: 共有画像からの流入導線(アプリURL)。 */}
+        <p className="mt-3 text-right text-[10px] font-medium tracking-wide text-white/60 drop-shadow">
+          {watermarkUrl}
+        </p>
       </div>
     </div>
   );

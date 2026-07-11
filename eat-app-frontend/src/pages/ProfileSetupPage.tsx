@@ -5,6 +5,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import { updateMe } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { APP_EMOJI } from '@/lib/brand';
 
 /**
  * 表示名の初回設定画面(ゲート)。
@@ -35,7 +36,7 @@ export function ProfileSetupPage() {
       <div className="w-full max-w-sm rounded-3xl border border-border bg-card p-8 shadow-xl">
         <div className="mb-6 text-center">
           <div className="mx-auto mb-3 grid size-16 place-items-center rounded-2xl bg-primary text-3xl shadow-lg">
-            🍽️
+            {APP_EMOJI}
           </div>
           <h1 className="text-2xl font-black tracking-tight">表示名を設定</h1>
           <p className="mt-2 text-sm text-muted-foreground">

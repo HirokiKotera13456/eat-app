@@ -5,6 +5,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import { Button } from '@/components/ui/button';
 import { ChangePasswordDialog } from '@/components/ChangePasswordDialog';
 import { cn } from '@/lib/utils';
+import { APP_NAME, APP_EMOJI } from '@/lib/brand';
 
 /**
  * 共通レイアウト。上部にブランド、下部ナビ(フィード/さがす/投稿/マイページ)。
@@ -29,9 +30,9 @@ export function AppShell() {
         <div className="mx-auto flex max-w-md items-center justify-between px-4 py-3">
           <NavLink to="/" className="flex items-center gap-2 font-bold">
             <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
-              🍽️
+              {APP_EMOJI}
             </span>
-            <span className="tracking-tight">今日の一皿</span>
+            <span className="tracking-tight">{APP_NAME}</span>
           </NavLink>
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" aria-label="パスワード変更" onClick={() => setPwOpen(true)}>

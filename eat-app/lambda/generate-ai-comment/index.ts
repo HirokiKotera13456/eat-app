@@ -8,8 +8,8 @@ import { GetSecretValueCommand } from '@aws-sdk/client-secrets-manager';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { ddb, s3, secrets } from '../shared/aws';
 import { userPk, mealSk, PLAN_SK } from '../shared/keys';
-import { json, getUserId, todayInTokyo } from '../shared/http';
-import { DEFAULT_PERSONA, GEMINI_MODEL, DAILY_FREE_LIMIT } from '../shared/persona';
+import { json, getUserId, todayInTokyo, parseJsonBody } from '../shared/http';
+import { resolvePersona, GEMINI_MODEL, DAILY_FREE_LIMIT } from '../shared/persona';
 
 const TABLE_NAME = process.env.TABLE_NAME!;
 const BUCKET_NAME = process.env.BUCKET_NAME!;
@@ -63,6 +63,13 @@ export const handler = async (
     return json(400, { message: 'path parameter {date} must be yyyy-mm-dd' });
   }
 
+  // --- 1'. ペルソナ選択(POST 本体の persona / クエリの persona を受ける。未指定は既定) ---
+  // 設計理由: ルートは増やさず、リクエスト本体(またはクエリ)で受ける。
+  //   resolvePersona がホワイトリスト照合するので、未知の値は既定に丸められ安全。
+  const body = parseJsonBody<{ persona?: string }>(event);
+  const personaId = body.persona ?? event.queryStringParameters?.persona;
+  const persona = resolvePersona(personaId);
+
   // --- 2. 対象の MEAL レコードを取得 ---
   const mealRes = await ddb.send(
     new GetCommand({ TableName: TABLE_NAME, Key: { PK: userPk(userId), SK: mealSk(date) } }),
@@ -112,10 +119,10 @@ export const handler = async (
     const genAI = new GoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({
       model: GEMINI_MODEL,
-      systemInstruction: DEFAULT_PERSONA.instruction,
+      systemInstruction: persona.instruction,
     });
     const result = await model.generateContent([
-      { text: `ユーザーの一言コメント: 「${userComment}」\nこの料理写真への感想をお願いします。` },
+      { text: `飼い主の一言コメント: 「${userComment}」\nこのペットの写真と一言への感想をお願いします。` },
       { inlineData: { mimeType, data: imageBase64 } },
     ]);
     aiComment = result.response.text().trim();
@@ -135,7 +142,7 @@ export const handler = async (
       ConditionExpression: 'attribute_exists(SK)',
       ExpressionAttributeValues: {
         ':c': aiComment,
-        ':p': DEFAULT_PERSONA.name,
+        ':p': persona.name,
       },
     }),
   );
@@ -170,6 +177,6 @@ export const handler = async (
   return json(200, {
     date,
     ai_comment: aiComment,
-    ai_persona: DEFAULT_PERSONA.name,
+    ai_persona: persona.name,
   });
 };

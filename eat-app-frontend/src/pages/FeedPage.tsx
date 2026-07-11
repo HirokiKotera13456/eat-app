@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom';
 import { Loader2, Users } from 'lucide-react';
 import type { FeedItem } from '@/types';
 import { getFeed } from '@/lib/api';
-import { MealCard } from '@/components/MealCard';
+import { ShareableCard } from '@/components/ShareableCard';
 import { buttonVariants } from '@/components/ui/button';
+import { APP_EMOJI } from '@/lib/brand';
 
 /** yyyy-mm-dd → 「7/10」 */
 const shortDate = (d: string) => d.slice(5).replace('-', '/');
@@ -48,12 +49,12 @@ export function FeedPage() {
         <div key={`${it.author.user_id}-${it.date}-${i}`} className="space-y-2">
           <Link to={`/users/${it.author.user_id}`} className="flex items-center gap-2">
             <div className="grid size-8 place-items-center rounded-full bg-gradient-to-tr from-amber-200 to-rose-300 text-base">
-              🍽️
+              {APP_EMOJI}
             </div>
             <span className="font-semibold">{it.author.display_name || '(名前未設定)'}</span>
             <span className="text-xs text-muted-foreground">{shortDate(it.date)}</span>
           </Link>
-          <MealCard meal={it} />
+          <ShareableCard meal={it} />
         </div>
       ))}
     </div>
